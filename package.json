@@ -1,0 +1,26 @@
+{
+  "name": "3d-transform-library",
+  "version": "1.0.0",
+  "description": "Dependency-free 3D math and transform library: Vector3, Matrix4, Transform, MathUtils and a canvas wireframe visualizer.",
+  "type": "module",
+  "main": "src/core/Transform.js",
+  "exports": {
+    ".": "./src/core/Transform.js",
+    "./vector3": "./src/core/Vector3.js",
+    "./matrix4": "./src/core/Matrix4.js",
+    "./transform": "./src/core/Transform.js",
+    "./math": "./src/utils/MathUtils.js",
+    "./visualizer": "./src/visualizer/Canvas3D.js"
+  },
+  "scripts": {
+    "test": "node tests/transform.test.js",
+    "demo": "python -m http.server 5500"
+  },
+  "keywords": [
+    "3d",
+    "matrix",
+    "transform",
+    "vector",
+    "canvas"
+  ]
+}

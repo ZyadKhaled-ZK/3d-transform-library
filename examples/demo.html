@@ -1,557 +1,600 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Transform Library Demo</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transform Lab — 3D Transform Library</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1322'/%3E%3Cpath d='M16 5l9 5v10l-9 5-9-5V10z' fill='none' stroke='%23ffc233' stroke-width='2'/%3E%3Cpath d='M16 15l9-5M16 15L7 10M16 15v10' fill='none' stroke='%23ffc233' stroke-width='2'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b1322;
+      --panel: #101b30;
+      --panel-2: #0d1729;
+      --line: #22324f;
+      --ink: #e9f0fb;
+      --muted: #93a6c4;
+      --amber: #ffc233;
+      --sky: #4aa8ff;
+      --danger: #ff6b6b;
+      --ok: #3ddc97;
+      --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+      --sans: Bahnschrift, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+    * { box-sizing: border-box; }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
+    html, body { margin: 0; padding: 0; }
 
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
 
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
 
-        .subtitle {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
 
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 20px;
-        }
+    .overline {
+      margin: 0 0 6px;
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
 
-        .canvas-container {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
 
-        canvas {
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            display: block;
-            width: 100%;
-        }
+    h1 span { color: var(--amber); }
 
-        .controls {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            overflow-y: auto;
-            max-height: 600px;
-        }
+    .tagline {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 60ch;
+    }
 
-        .control-group {
-            margin-bottom: 25px;
-        }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
 
-        .control-group h3 {
-            color: #667eea;
-            margin-bottom: 15px;
-            font-size: 1.2em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    .badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      white-space: nowrap;
+    }
 
-        .control-item {
-            margin-bottom: 12px;
-        }
+    .badge b { color: var(--ink); font-weight: 600; }
 
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-            font-weight: 500;
-            font-size: 0.9em;
-        }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 372px;
+      gap: 20px;
+      align-items: start;
+    }
 
-        input[type="range"] {
-            width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: #e0e0e0;
-            outline: none;
-            
-        }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
 
-        input[type="range"]::-webkit-slider-thumb {
-            
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #667eea;
-            cursor: pointer;
-        }
+    .stage-card { overflow: hidden; }
 
-        input[type="range"]::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #667eea;
-            cursor: pointer;
-            border: none;
-        }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-        .value-display {
-            display: inline-block;
-            margin-left: 10px;
-            color: #667eea;
-            font-weight: bold;
-            font-family: 'Courier New', monospace;
-        }
+    .stage-head strong { color: var(--ink); font-weight: 600; letter-spacing: 0.08em; }
 
-        .button-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 15px;
-        }
+    .canvas-holder {
+      position: relative;
+      background: #0b1322;
+      padding: 10px;
+    }
 
-        button {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            font-size: 0.95em;
-        }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #0b1322;
+    }
 
-        button:hover {
-            background: #5568d3;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-        button:active {
-            transform: translateY(0);
-        }
+    .legend i {
+      display: inline-block;
+      width: 18px;
+      height: 0;
+      vertical-align: middle;
+      margin-right: 7px;
+      border-top: 2px solid currentColor;
+    }
 
-        button.secondary {
-            background: #764ba2;
-        }
+    .legend .ghost { color: #6f86ad; }
+    .legend .ghost i { border-top-style: dashed; }
+    .legend .solid { color: var(--amber); }
+    .legend .x { color: #ff6b6b; }
+    .legend .y { color: #3ddc97; }
+    .legend .z { color: #4aa8ff; }
 
-        button.secondary:hover {
-            background: #653a8a;
-        }
+    .panel {
+      padding: 4px 18px 18px;
+    }
 
-        .info-box {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            font-size: 0.9em;
-        }
+    .group {
+      padding: 16px 0 6px;
+      border-bottom: 1px solid var(--line);
+    }
 
-        .info-box h4 {
-            color: #667eea;
-            margin-bottom: 8px;
-        }
+    .group:last-of-type { border-bottom: 0; }
 
-        .info-box pre {
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-size: 0.85em;
-            color: #333;
-        }
+    .group h2 {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
-        .preset-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 62px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
 
-        .preset-buttons button {
-            padding: 8px;
-            font-size: 0.85em;
-        }
+    .slider-row label.axis {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      border-radius: 5px;
+      padding: 3px 0;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
 
-        @media (max-width: 1024px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    .slider-row.axis-x label.axis { color: #ff8787; border-color: #4a2b34; }
+    .slider-row.axis-y label.axis { color: #57e3ad; border-color: #214a3d; }
+    .slider-row.axis-z label.axis { color: #6fb8ff; border-color: #233d63; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      height: 22px;
+      cursor: pointer;
+    }
+
+    output {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    button:hover { border-color: #3a517a; background: #13223c; }
+
+    button.primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #17130a;
+    }
+
+    button.primary:hover { background: #ffd15c; border-color: #ffd15c; }
+
+    button[aria-pressed="true"] {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #061121;
+    }
+
+    :is(button, input, a):focus-visible {
+      outline: 2px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .readout {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cfe0f7;
+      overflow-x: auto;
+    }
+
+    .readout .dim { color: var(--muted); }
+
+    .corner-line {
+      margin: 10px 0 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .corner-line b { color: var(--ink); font-weight: 600; }
+
+    footer.bottom {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer.bottom code { color: #cfe0f7; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .wrap { padding: 20px 14px 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🎮 3D Transform Library</h1>
-            <p class="subtitle">Interactive 3D Transformations Visualizer</p>
-        </header>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <p class="overline">Transform Lab · wireframe workbench</p>
+        <h1>3D <span>Transform</span> Library</h1>
+        <p class="tagline">A dependency-free <code>Vector3</code>, <code>Matrix4</code> and <code>Transform</code> core with a canvas wireframe renderer. Every line on the stage is drawn from the library's own matrix math.</p>
+      </div>
+      <div class="badges" aria-label="Library facts">
+        <span class="badge"><b>0</b> dependencies</span>
+        <span class="badge"><b>43</b> unit tests</span>
+        <span class="badge"><b>Vanilla</b> ES modules</span>
+      </div>
+    </header>
 
-        <div class="main-content">
-            <div class="canvas-container">
-                <canvas id="canvas3d"></canvas>
-            </div>
-
-            <div class="controls">
-                <div class="control-group">
-                    <h3>📍 Translation</h3>
-                    <div class="control-item">
-                        <label>X Position <span class="value-display" id="tx-value">0.00</span></label>
-                        <input type="range" id="tx" min="-3" max="3" step="0.1" value="0">
-                    </div>
-                    <div class="control-item">
-                        <label>Y Position <span class="value-display" id="ty-value">0.00</span></label>
-                        <input type="range" id="ty" min="-3" max="3" step="0.1" value="0">
-                    </div>
-                    <div class="control-item">
-                        <label>Z Position <span class="value-display" id="tz-value">0.00</span></label>
-                        <input type="range" id="tz" min="-3" max="3" step="0.1" value="0">
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <h3>🔄 Rotation (degrees)</h3>
-                    <div class="control-item">
-                        <label>X Rotation <span class="value-display" id="rx-value">0°</span></label>
-                        <input type="range" id="rx" min="0" max="360" step="1" value="0">
-                    </div>
-                    <div class="control-item">
-                        <label>Y Rotation <span class="value-display" id="ry-value">0°</span></label>
-                        <input type="range" id="ry" min="0" max="360" step="1" value="0">
-                    </div>
-                    <div class="control-item">
-                        <label>Z Rotation <span class="value-display" id="rz-value">0°</span></label>
-                        <input type="range" id="rz" min="0" max="360" step="1" value="0">
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <h3>📏 Scale</h3>
-                    <div class="control-item">
-                        <label>X Scale <span class="value-display" id="sx-value">1.00</span></label>
-                        <input type="range" id="sx" min="0.1" max="3" step="0.1" value="1">
-                    </div>
-                    <div class="control-item">
-                        <label>Y Scale <span class="value-display" id="sy-value">1.00</span></label>
-                        <input type="range" id="sy" min="0.1" max="3" step="0.1" value="1">
-                    </div>
-                    <div class="control-item">
-                        <label>Z Scale <span class="value-display" id="sz-value">1.00</span></label>
-                        <input type="range" id="sz" min="0.1" max="3" step="0.1" value="1">
-                    </div>
-                </div>
-
-                <div class="control-group">
-                    <h3>🎬 Presets</h3>
-                    <div class="preset-buttons">
-                        <button onclick="applyPreset('identity')">Reset</button>
-                        <button onclick="applyPreset('spin')">Spin</button>
-                        <button onclick="applyPreset('scale')">Scale Up</button>
-                        <button onclick="applyPreset('move')">Move</button>
-                    </div>
-                </div>
-
-                <div class="button-group">
-                    <button onclick="toggleAnimation()">▶ Animate</button>
-                    <button class="secondary" onclick="randomTransform()">🎲 Random</button>
-                </div>
-
-                <div class="info-box">
-                    <h4>📊 Transform Matrix</h4>
-                    <pre id="matrix-display">Identity Matrix</pre>
-                </div>
-            </div>
+    <div class="layout">
+      <section class="card stage-card" aria-labelledby="stage-title">
+        <div class="stage-head">
+          <strong id="stage-title">STAGE · PERSPECTIVE</strong>
+          <span id="stage-meta">fov 500 · view 5 · dpr 1</span>
         </div>
+        <div class="canvas-holder" id="canvas-holder">
+          <canvas id="stage" width="860" height="620" aria-label="Wireframe cube showing the current transform against a dashed reference cube, with X, Y and Z axes"></canvas>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span class="ghost"><i></i>reference cube</span>
+          <span class="solid"><i></i>transformed cube</span>
+          <span class="x"><i></i>X axis</span>
+          <span class="y"><i></i>Y axis</span>
+          <span class="z"><i></i>Z axis</span>
+        </div>
+      </section>
+
+      <section class="card panel" aria-label="Transform controls">
+        <div class="group">
+          <h2>Translate</h2>
+          <div class="slider-row axis-x">
+            <label class="axis" for="tx">X</label>
+            <input id="tx" type="range" min="-3" max="3" step="0.1" value="0.3">
+            <output id="tx-out" for="tx">0.30</output>
+          </div>
+          <div class="slider-row axis-y">
+            <label class="axis" for="ty">Y</label>
+            <input id="ty" type="range" min="-3" max="3" step="0.1" value="0.2">
+            <output id="ty-out" for="ty">0.20</output>
+          </div>
+          <div class="slider-row axis-z">
+            <label class="axis" for="tz">Z</label>
+            <input id="tz" type="range" min="-3" max="3" step="0.1" value="0">
+            <output id="tz-out" for="tz">0.00</output>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Rotate · degrees</h2>
+          <div class="slider-row axis-x">
+            <label class="axis" for="rx">X</label>
+            <input id="rx" type="range" min="0" max="360" step="1" value="24">
+            <output id="rx-out" for="rx">24°</output>
+          </div>
+          <div class="slider-row axis-y">
+            <label class="axis" for="ry">Y</label>
+            <input id="ry" type="range" min="0" max="360" step="1" value="324">
+            <output id="ry-out" for="ry">324°</output>
+          </div>
+          <div class="slider-row axis-z">
+            <label class="axis" for="rz">Z</label>
+            <input id="rz" type="range" min="0" max="360" step="1" value="0">
+            <output id="rz-out" for="rz">0°</output>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Scale</h2>
+          <div class="slider-row axis-x">
+            <label class="axis" for="sx">X</label>
+            <input id="sx" type="range" min="0.1" max="3" step="0.1" value="1">
+            <output id="sx-out" for="sx">1.00</output>
+          </div>
+          <div class="slider-row axis-y">
+            <label class="axis" for="sy">Y</label>
+            <input id="sy" type="range" min="0.1" max="3" step="0.1" value="1">
+            <output id="sy-out" for="sy">1.00</output>
+          </div>
+          <div class="slider-row axis-z">
+            <label class="axis" for="sz">Z</label>
+            <input id="sz" type="range" min="0.1" max="3" step="0.1" value="1">
+            <output id="sz-out" for="sz">1.00</output>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Presets</h2>
+          <div class="btn-grid">
+            <button type="button" data-preset="identity">Identity</button>
+            <button type="button" data-preset="spin">Spin</button>
+            <button type="button" data-preset="stretch">Stretch</button>
+            <button type="button" data-preset="slide">Slide</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Motion</h2>
+          <div class="btn-grid">
+            <button type="button" id="animate" class="primary" aria-pressed="false">Animate</button>
+            <button type="button" id="randomize">Random</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Matrix · column-major</h2>
+          <pre class="readout" id="matrix" aria-live="off">Identity</pre>
+          <p class="corner-line">corner (1, 1, 1) → <b id="corner">(1.00, 1.00, 1.00)</b></p>
+        </div>
+      </section>
     </div>
 
-    <script type="module">
-        // Vector3 Class
-        class Vector3 {
-            constructor(x = 0, y = 0, z = 0) {
-                this.x = x; this.y = y; this.z = z;
-            }
-            clone() { return new Vector3(this.x, this.y, this.z); }
-            set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
-            add(v) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
-            applyMatrix4(m) {
-                const x = this.x, y = this.y, z = this.z;
-                const e = m.elements;
-                const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
-                this.x = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
-                this.y = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
-                this.z = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
-                return this;
-            }
-        }
+    <footer class="bottom">
+      <span>Model matrix <code>M = T · Rz · Ry · Rx · S</code></span>
+      <span>Run tests: <code>npm test</code></span>
+    </footer>
+  </div>
 
-        // Matrix4 Class
-        class Matrix4 {
-            constructor() {
-                this.elements = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-            }
-            identity() {
-                this.elements = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-                return this;
-            }
-            multiply(m) {
-                const ae = this.elements, be = m.elements, te = [];
-                for (let i = 0; i < 4; i++) {
-                    for (let j = 0; j < 4; j++) {
-                        te[i * 4 + j] = ae[i * 4] * be[j] + ae[i * 4 + 1] * be[j + 4] + 
-                                        ae[i * 4 + 2] * be[j + 8] + ae[i * 4 + 3] * be[j + 12];
-                    }
-                }
-                this.elements = te;
-                return this;
-            }
-            makeTranslation(x, y, z) {
-                this.elements = [1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
-                return this;
-            }
-            makeRotationX(theta) {
-                const c = Math.cos(theta), s = Math.sin(theta);
-                this.elements = [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1];
-                return this;
-            }
-            makeRotationY(theta) {
-                const c = Math.cos(theta), s = Math.sin(theta);
-                this.elements = [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];
-                return this;
-            }
-            makeRotationZ(theta) {
-                const c = Math.cos(theta), s = Math.sin(theta);
-                this.elements = [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1];
-                return this;
-            }
-            makeScale(x, y, z) {
-                this.elements = [x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
-                return this;
-            }
-        }
+  <script type="module">
+    import Vector3 from '../src/core/Vector3.js';
+    import Transform from '../src/core/Transform.js';
+    import Canvas3D from '../src/visualizer/Canvas3D.js';
 
-        // Transform Class
-        class Transform {
-            constructor() {
-                this.position = new Vector3();
-                this.rotation = new Vector3();
-                this.scale = new Vector3(1, 1, 1);
-                this.matrix = new Matrix4();
-            }
-            setPosition(x, y, z) { this.position.set(x, y, z); this.updateMatrix(); return this; }
-            setRotationDegrees(x, y, z) {
-                this.rotation.set(x * Math.PI / 180, y * Math.PI / 180, z * Math.PI / 180);
-                this.updateMatrix(); return this;
-            }
-            setScale(x, y, z) { this.scale.set(x, y, z); this.updateMatrix(); return this; }
-            updateMatrix() {
-                const t = new Matrix4().makeTranslation(this.position.x, this.position.y, this.position.z);
-                const rx = new Matrix4().makeRotationX(this.rotation.x);
-                const ry = new Matrix4().makeRotationY(this.rotation.y);
-                const rz = new Matrix4().makeRotationZ(this.rotation.z);
-                const s = new Matrix4().makeScale(this.scale.x, this.scale.y, this.scale.z);
-                this.matrix.identity().multiply(t).multiply(rz).multiply(ry).multiply(rx).multiply(s);
-            }
-            transformPoint(p) { const pt = p.clone(); pt.applyMatrix4(this.matrix); return pt; }
-        }
+    const FOV = 500;
+    const VIEW = 5;
+    const state = { tx: 0.3, ty: 0.2, tz: 0, rx: 24, ry: 324, rz: 0, sx: 1, sy: 1, sz: 1 };
 
-        // Canvas3D Class
-        class Canvas3D {
-            constructor(id) {
-                this.canvas = document.getElementById(id);
-                this.ctx = this.canvas.getContext('2d');
-                this.resize();
-                this.fov = 500;
-                this.viewDistance = 5;
-            }
-            resize() {
-                const parent = this.canvas.parentElement;
-                this.canvas.width = parent.clientWidth - 40;
-                this.canvas.height = 600;
-            }
-            clear() {
-                this.ctx.fillStyle = '#1a1a2e';
-                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            }
-            project(p) {
-                const scale = this.fov / (this.viewDistance + p.z);
-                return {
-                    x: p.x * scale + this.canvas.width / 2,
-                    y: -p.y * scale + this.canvas.height / 2,
-                    scale
-                };
-            }
-            drawLine(s, e, color = '#fff', width = 2) {
-                const p1 = this.project(s), p2 = this.project(e);
-                this.ctx.strokeStyle = color;
-                this.ctx.lineWidth = width;
-                this.ctx.beginPath();
-                this.ctx.moveTo(p1.x, p1.y);
-                this.ctx.lineTo(p2.x, p2.y);
-                this.ctx.stroke();
-            }
-            drawAxes(len = 2) {
-                this.drawLine(new Vector3(0,0,0), new Vector3(len,0,0), '#ff6b6b', 3);
-                this.drawLine(new Vector3(0,0,0), new Vector3(0,len,0), '#4ecdc4', 3);
-                this.drawLine(new Vector3(0,0,0), new Vector3(0,0,len), '#45b7d1', 3);
-            }
-            drawGrid(size = 4, divs = 8) {
-                const step = size / divs, half = size / 2;
-                for (let i = 0; i <= divs; i++) {
-                    const y = -half + i * step;
-                    this.drawLine(new Vector3(-half, y, 0), new Vector3(half, y, 0), '#16213e', 1);
-                }
-                for (let i = 0; i <= divs; i++) {
-                    const x = -half + i * step;
-                    this.drawLine(new Vector3(x, -half, 0), new Vector3(x, half, 0), '#16213e', 1);
-                }
-            }
-            drawCube(pts, color = '#00ff88') {
-                const lines = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-                lines.forEach(([a, b]) => this.drawLine(pts[a], pts[b], color, 2));
-            }
-        }
+    const transform = new Transform();
+    const cube = Canvas3D.createCubeVertices(1.5);
+    const corner = new Vector3(1, 1, 1);
+    const holder = document.getElementById('canvas-holder');
+    const canvas = new Canvas3D('stage', 860, 620);
 
-        // Initialize
-        const canvas = new Canvas3D('canvas3d');
-        const transform = new Transform();
-        const cubeVerts = [
-            new Vector3(-1,-1,-1), new Vector3(1,-1,-1), new Vector3(1,1,-1), new Vector3(-1,1,-1),
-            new Vector3(-1,-1,1), new Vector3(1,-1,1), new Vector3(1,1,1), new Vector3(-1,1,1)
-        ];
+    const matrixEl = document.getElementById('matrix');
+    const cornerEl = document.getElementById('corner');
+    const metaEl = document.getElementById('stage-meta');
+    const animateBtn = document.getElementById('animate');
 
-        let isAnimating = false;
-        let animFrame = 0;
+    function formatMatrix(m) {
+      const e = m.elements;
+      const row = (i) => [e[i], e[4 + i], e[8 + i], e[12 + i]]
+        .map((n) => (n < 0 ? n.toFixed(2) : ' ' + n.toFixed(2)))
+        .join('  ');
+      return `[ ${row(0)} ]\n[ ${row(1)} ]\n[ ${row(2)} ]\n[ ${row(3)} ]`;
+    }
 
-        // Update display
-        function update() {
-            canvas.clear();
-            canvas.drawGrid();
-            canvas.drawAxes();
-            const transformed = cubeVerts.map(v => transform.transformPoint(v));
-            canvas.drawCube(transformed);
-            
-            const e = transform.matrix.elements;
-            document.getElementById('matrix-display').textContent = 
-                `[${e[0].toFixed(2)} ${e[4].toFixed(2)} ${e[8].toFixed(2)} ${e[12].toFixed(2)}]\n` +
-                `[${e[1].toFixed(2)} ${e[5].toFixed(2)} ${e[9].toFixed(2)} ${e[13].toFixed(2)}]\n` +
-                `[${e[2].toFixed(2)} ${e[6].toFixed(2)} ${e[10].toFixed(2)} ${e[14].toFixed(2)}]\n` +
-                `[${e[3].toFixed(2)} ${e[7].toFixed(2)} ${e[11].toFixed(2)} ${e[15].toFixed(2)}]`;
-        }
+    function draw() {
+      canvas.fov = FOV;
+      canvas.clear();
+      canvas.drawGrid(4.2, 12);
+      canvas.drawAxes(2.1);
 
-        // Setup controls
-        ['tx','ty','tz'].forEach((id, i) => {
-            const input = document.getElementById(id);
-            input.oninput = () => {
-                const val = parseFloat(input.value);
-                document.getElementById(id + '-value').textContent = val.toFixed(2);
-                transform.setPosition(
-                    parseFloat(document.getElementById('tx').value),
-                    parseFloat(document.getElementById('ty').value),
-                    parseFloat(document.getElementById('tz').value)
-                );
-                update();
-            };
-        });
+      // Dashed reference cube at the origin
+      canvas.drawCube(cube, '#3a5078', 1.5, [5, 5]);
 
-        ['rx','ry','rz'].forEach(id => {
-            const input = document.getElementById(id);
-            input.oninput = () => {
-                const val = parseFloat(input.value);
-                document.getElementById(id + '-value').textContent = val + '°';
-                transform.setRotationDegrees(
-                    parseFloat(document.getElementById('rx').value),
-                    parseFloat(document.getElementById('ry').value),
-                    parseFloat(document.getElementById('rz').value)
-                );
-                update();
-            };
-        });
+      // The transformed cube
+      const moved = transform.transformPoints(cube);
+      canvas.drawCube(moved, '#ffc233', 2.5);
+    }
 
-        ['sx','sy','sz'].forEach(id => {
-            const input = document.getElementById(id);
-            input.oninput = () => {
-                const val = parseFloat(input.value);
-                document.getElementById(id + '-value').textContent = val.toFixed(2);
-                transform.setScale(
-                    parseFloat(document.getElementById('sx').value),
-                    parseFloat(document.getElementById('sy').value),
-                    parseFloat(document.getElementById('sz').value)
-                );
-                update();
-            };
-        });
+    function applyState() {
+      transform
+        .setPosition(state.tx, state.ty, state.tz)
+        .setRotationDegrees(state.rx, state.ry, state.rz)
+        .setScale(state.sx, state.sy, state.sz);
 
-        window.applyPreset = (type) => {
-            const presets = {
-                identity: {tx:0,ty:0,tz:0,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1},
-                spin: {tx:0,ty:0,tz:0,rx:45,ry:45,rz:45,sx:1,sy:1,sz:1},
-                scale: {tx:0,ty:0,tz:0,rx:0,ry:0,rz:0,sx:2,sy:2,sz:2},
-                move: {tx:1.5,ty:1,tz:0.5,rx:0,ry:0,rz:0,sx:1,sy:1,sz:1}
-            };
-            const p = presets[type];
-            Object.keys(p).forEach(k => {
-                document.getElementById(k).value = p[k];
-                document.getElementById(k).oninput();
-            });
-        };
+      matrixEl.textContent = formatMatrix(transform.matrix);
+      const c = transform.transformPoint(corner);
+      cornerEl.textContent = `(${c.x.toFixed(2)}, ${c.y.toFixed(2)}, ${c.z.toFixed(2)})`;
+      draw();
+    }
 
-        window.toggleAnimation = () => {
-            isAnimating = !isAnimating;
-            if (isAnimating) animate();
-        };
+    function syncInputs() {
+      for (const key of Object.keys(state)) {
+        const input = document.getElementById(key);
+        const out = document.getElementById(key + '-out');
+        input.value = state[key];
+        out.textContent = key.startsWith('r') ? `${state[key]}°` : Number(state[key]).toFixed(2);
+      }
+    }
 
-        window.randomTransform = () => {
-            ['tx','ty','tz'].forEach(id => {
-                const val = (Math.random() - 0.5) * 4;
-                document.getElementById(id).value = val;
-                document.getElementById(id).oninput();
-            });
-            ['rx','ry','rz'].forEach(id => {
-                const val = Math.random() * 360;
-                document.getElementById(id).value = val;
-                document.getElementById(id).oninput();
-            });
-        };
+    for (const key of Object.keys(state)) {
+      const input = document.getElementById(key);
+      const out = document.getElementById(key + '-out');
+      input.addEventListener('input', () => {
+        state[key] = parseFloat(input.value);
+        out.textContent = key.startsWith('r') ? `${state[key]}°` : state[key].toFixed(2);
+        applyState();
+      });
+    }
 
-        function animate() {
-            if (!isAnimating) return;
-            animFrame++;
-            const ry = (animFrame * 2) % 360;
-            document.getElementById('ry').value = ry;
-            document.getElementById('ry').oninput();
-            requestAnimationFrame(animate);
-        }
+    const presets = {
+      identity: { tx: 0, ty: 0, tz: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 },
+      spin: { tx: 0, ty: 0, tz: 0, rx: 20, ry: 324, rz: 8, sx: 1, sy: 1, sz: 1 },
+      stretch: { tx: 0.2, ty: 0.4, tz: 0, rx: 0, ry: 28, rz: 0, sx: 1.7, sy: 0.7, sz: 1 },
+      slide: { tx: -1.1, ty: 0.6, tz: -0.4, rx: 12, ry: 42, rz: 0, sx: 1, sy: 1, sz: 1 },
+    };
 
-        update();
-    </script>
+    for (const btn of document.querySelectorAll('[data-preset]')) {
+      btn.addEventListener('click', () => {
+        stopAnimation();
+        Object.assign(state, presets[btn.dataset.preset]);
+        syncInputs();
+        applyState();
+      });
+    }
+
+    document.getElementById('randomize').addEventListener('click', () => {
+      stopAnimation();
+      Object.assign(state, {
+        tx: +((Math.random() - 0.5) * 3).toFixed(1),
+        ty: +((Math.random() - 0.5) * 3).toFixed(1),
+        tz: +((Math.random() - 0.5) * 2).toFixed(1),
+        rx: Math.round(Math.random() * 360),
+        ry: Math.round(Math.random() * 360),
+        rz: Math.round(Math.random() * 360),
+        sx: +(0.3 + Math.random() * 2).toFixed(1),
+        sy: +(0.3 + Math.random() * 2).toFixed(1),
+        sz: +(0.3 + Math.random() * 2).toFixed(1),
+      });
+      syncInputs();
+      applyState();
+    });
+
+    let rafId = 0;
+    let running = false;
+
+    function tick() {
+      state.ry = (state.ry + 1) % 360;
+      state.rx = (state.rx + 0.4) % 360;
+      const ryInput = document.getElementById('ry');
+      const rxInput = document.getElementById('rx');
+      ryInput.value = Math.round(state.ry);
+      document.getElementById('ry-out').textContent = `${Math.round(state.ry)}°`;
+      rxInput.value = Math.round(state.rx);
+      document.getElementById('rx-out').textContent = `${Math.round(state.rx)}°`;
+      applyState();
+      if (running) rafId = requestAnimationFrame(tick);
+    }
+
+    function stopAnimation() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      animateBtn.setAttribute('aria-pressed', 'false');
+      animateBtn.textContent = 'Animate';
+    }
+
+    animateBtn.addEventListener('click', () => {
+      if (running) {
+        stopAnimation();
+        return;
+      }
+      running = true;
+      animateBtn.setAttribute('aria-pressed', 'true');
+      animateBtn.textContent = 'Stop';
+      rafId = requestAnimationFrame(tick);
+    });
+
+    function fitCanvas() {
+      const available = Math.max(320, holder.clientWidth - 20);
+      const height = Math.round(available * 0.72);
+      canvas.setSize(available, height);
+      // Keep the whole cube (and its corner label) inside short, narrow canvases.
+      canvas.viewDistance = Math.max(VIEW, (VIEW * 430) / height);
+      metaEl.textContent = `fov ${FOV} · view ${canvas.viewDistance.toFixed(1)} · dpr ${canvas.dpr}`;
+      draw();
+    }
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(fitCanvas).observe(holder);
+    } else {
+      window.addEventListener('resize', fitCanvas);
+    }
+
+    syncInputs();
+    applyState();
+    fitCanvas();
+    window.__transformLab = { transform, state, applyState };
+  </script>
 </body>
 </html>
